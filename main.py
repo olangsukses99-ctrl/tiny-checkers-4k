@@ -44,10 +44,10 @@ def E(b,s):
    continue
   r,c=divmod(i,8); mid=2 <= r <= 5 and 2 <= c <= 5
   if abs(p) == 2:
-   v=310 + 6 * mid
+   v=310 + (6 if mid else 0)
   else:
-   adv=7 - r if p > 0 else r
-   v=100 + 7 * adv + 5 * mid + 7 * ((p > 0 and r == 7) or (p < 0 and r == 0)) + 9 * (adv == 6)
+   adv=(7 - r) if p > 0 else r; home=(r == 7) if p > 0 else (r == 0)
+   v=100 + 7 * adv + (5 if mid else 0) + (7 if home else 0) + (9 if adv == 6 else 0)
   t += v if p > 0 else -v
  return t * s
 N=[0]
@@ -84,6 +84,10 @@ def B(b,s,d=6):
   return None
  if len(ms) == 1:
   return ms[0]
+ def k(mv):
+  a,z=mv[0],mv[-1]
+  return abs(b[((a // 8 + z // 8) // 2) * 8 + (a % 8 + z % 8) // 2]) if abs(z // 8 - a // 8) == 2 else 0
+ ms.sort(key=k,reverse=True)
  best,bm,al=-I,ms[0],-I
  for mv in ms:
   sc=-S(A(b,mv),-s,d - 1,-I,-al,1)
@@ -99,17 +103,19 @@ def C(p,d):
   return json.load(x)
 def NM(i):
  return chr(97 + i % 8) + str(i // 8 + 1)
+def P(f):
+ mp={"b": -1,"B": -2,"w": 1,"W": 2}; b=[0] * 64
+ for n,ch in enumerate(f[0]):
+  if ch != ".":
+   r=n // 4; b[r * 8 + (n % 4) * 2 + r % 2]=mp[ch]
+ return b,-1 if f[1] == "b" else 1
 def play():
  while U:
   g=C("/game",{})
   if g.get("status") == "done":
    return
   while g.get("status") == "your_move":
-   f=g["position"].split(); mp={"b": -1,"B": -2,"w": 1,"W": 2}; b=[0] * 64
-   for n,ch in enumerate(f[0]):
-    if ch != ".":
-     r=n // 4; b[r * 8 + (n % 4) * 2 + r % 2]=mp[ch]
-   s=-1 if f[1] == "b" else 1; bm=B(b,s); mv="".join(NM(i) for i in bm) if bm else None
+   b,s=P(g["position"].split()); bm=B(b,s); mv="".join(NM(i) for i in bm) if bm else None
    if mv not in g["legal_moves"]:
     cs=[m for m in G(b,s)[0] if "".join(NM(i) for i in m) in g["legal_moves"]]
     mv="".join(NM(i) for i in max(cs,key=lambda m: E(A(b,m),s))) if cs else g["legal_moves"][0]
