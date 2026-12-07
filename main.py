@@ -109,9 +109,10 @@ def play():
    for n,ch in enumerate(f[0]):
     if ch != ".":
      r=n // 4; b[r * 8 + (n % 4) * 2 + r % 2]=mp[ch]
-   bm=B(b,-1 if f[1] == "b" else 1); mv="".join(NM(i) for i in bm) if bm else None
+   s=-1 if f[1] == "b" else 1; bm=B(b,s); mv="".join(NM(i) for i in bm) if bm else None
    if mv not in g["legal_moves"]:
-    mv=next(("" .join(NM(i) for i in m) for m in G(b,-1 if f[1] == "b" else 1)[0] if "".join(NM(i) for i in m) in g["legal_moves"]),g["legal_moves"][0])
+    cs=[m for m in G(b,s)[0] if "".join(NM(i) for i in m) in g["legal_moves"]]
+    mv="".join(NM(i) for i in max(cs,key=lambda m: E(A(b,m),s))) if cs else g["legal_moves"][0]
    g=C("/move",{"game": g["game"],"move": mv})
 if __name__ == "__main__":
  play()
